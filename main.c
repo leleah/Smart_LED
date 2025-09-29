@@ -10,36 +10,43 @@ int freq, duty, pin;
 
 int main()
 {
-
-   if(!open("/dev/ttyS0",O_RDWR))
+    int fd = open("/dev/ttyS0",O_RDWR | O_NOCTTY);
+    if(fd<0)
     {
-        printf("UART isn't open");
+        printf("UART isn't open\n\r");
         return 0;
     }
     else
     {
-        printf("UART open succesfully");
-        return 1;
-    }
+        printf("UART open succesfully\n\r");
 
 
-    int pi = pigpio_start(NULL,NULL);
+char data_tx[]="12,1000,255";
+write(fd,data_tx,strlen(data_tx));
+char data_rx[100];
+int n = read(fd,data_rx,sizeof(data_rx));
+if(n>0)
+{
+    data_rx[n]="\0";
+    printf("Received: %s\r\n",data_rx);
+}
+int pi = pigpio_start(NULL,NULL);
 
     if (pi < 0)
-{
-   printf("pigpio initialisation failed");
-}
-else
-{
-   printf("pigpio initialised okay");
-}
+    {
+   printf("pigpio initialisation failed\n\r");
+    }
+    else
+    {
+   printf("pigpio initialised okay\n\r");
+    }
 
 set_PWM_frequency(pi,pin,freq);
 set_PWM_dutycycle(pi,pin,duty);
 pigpio_stop(pi);
 
-    return 0;
+    return 1;
 }
 
-
+}
 
