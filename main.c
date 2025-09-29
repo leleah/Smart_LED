@@ -23,13 +23,17 @@ int main()
 
 char data_tx[]="12,1000,255";
 write(fd,data_tx,strlen(data_tx));
-char data_rx[100];
+while((scanf("0 for stop reading"))!=0)
+{
+    char data_rx[100];
 int n = read(fd,data_rx,sizeof(data_rx));
 if(n>0)
 {
     data_rx[n]="\0";
     printf("Received: %s\r\n",data_rx);
 }
+}
+
 int pi = pigpio_start(NULL,NULL);
 
     if (pi < 0)
