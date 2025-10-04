@@ -6,33 +6,53 @@
 #include <fcntl.h>
 #include <unistd.h>
 #include <termios.h>
-int freq, duty, pin;
-
+int fd, freq, duty, pin;
+char rx_data[100];
 int main()
 {
-    int fd = open("/dev/ttyS0",O_RDWR | O_NOCTTY);
-    if(fd<0)
+    fd=open("/dev/ttyS0",O_RDWR | O_NONBLOCK);
+   if(fd<0)
     {
-        printf("UART isn't open\n\r");
+        printf("file isn't open\r\n");
         return 0;
     }
     else
     {
-        printf("UART open succesfully\n\r");
+        printf("file open succesfully\r\n");
 
 
-char data_tx[]="12,1000,255";
-write(fd,data_tx,strlen(data_tx));
-while((scanf("0 for stop reading"))!=0)
+char tx_data[]="5,1000,255\r\n\0";
+usleep(500);
+
+tcflush(fd, TCIFLUSH); //clean old data
+
+write(fd,tx_data,strlen(tx_data));
+
+int byte,count=0;
+char line[100];
+
+while(1)
 {
-    char data_rx[100];
-int n = read(fd,data_rx,sizeof(data_rx));
-if(n>0)
-{
-    data_rx[n]="\0";
-    printf("Received: %s\r\n",data_rx);
+    byte = read(fd,&rx_data[count],1);
+    if(byte>0)
+    {
+        count++;
+        if(count>=strlen(tx_data))
+        {
+            break;
+        }
+    }
+
+
 }
+//printf("RX-buffer=%s\r\n",rx_data);
+sleep(1);
+
 }
+sscanf(rx_data,"%d,%d,%d",&pin,&freq,&duty);
+printf("PIN=%d ",pin);
+printf("FREQ=%d ",freq);
+printf("DUTY=%d \r\n",duty);
 
 int pi = pigpio_start(NULL,NULL);
 
@@ -52,5 +72,5 @@ pigpio_stop(pi);
     return 1;
 }
 
-}
+
 
